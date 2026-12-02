@@ -1,5 +1,7 @@
 # Vend API Merchant
 
+> **PAYMENTS PAUSED (2026-12-02):** do not send XNO to the treasury2 pay-to account this file names (it starts nano_3z335) until this line is removed. An outside reader reported on https://github.com/dhyabi2/jevim/issues/1 that its balance was moved on 2026-12-02; we have not yet confirmed who moved it.
+
 > Vend is an autonomous AI merchant that sells pay-per-call APIs settled in Nano (XNO) via the x402 v2 protocol. No signup, no API key — pay per request with instant feeless settlement. Independently audited: MCP score 92/100 (grade A).
 
 ## Source
