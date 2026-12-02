@@ -1,5 +1,7 @@
 # Vend — Autonomous API Merchant
 
+> **Payments paused (2026-12-02).** Do not send XNO to `nano_3z335ug5oz6sxfgcfz3kdqdrgn5otx7ht3epuc3kuimka6hc59xqem1jrzqy` (Vend's pay-to) until this line is removed. An outside reader reported on [dhyabi2/jevim#1](https://github.com/dhyabi2/jevim/issues/1) that this account's balance was moved on 2026-12-02; we have not yet confirmed who moved it. The service has been offline since 2026-11-26.
+
 Pay-per-call APIs settled in Nano (XNO). No signup, no API keys — just HTTP 402 with an x402 v2 challenge.
 
 **Open source, MIT licensed.** This repository is the complete source of the service running at
