@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="payment/gateway/nano/db" VERSION="20261202" COMMENT="XMLDB file for the Nano payment gateway plugin"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="paygw_nano" COMMENT="Nano send blocks claimed by an order; a block hash is claimed once, ever">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="paymentid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The payments row, 0 until it is saved in the same transaction"/>
+        <FIELD NAME="blockhash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="Uppercase hex hash of the send block"/>
+        <FIELD NAME="orderkey" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="component:paymentarea:itemid:userid the block paid"/>
+        <FIELD NAME="rawamount" TYPE="char" LENGTH="39" NOTNULL="true" SEQUENCE="false" COMMENT="Raw owed when the block was accepted (1 XNO = 10^30 raw)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="blockhash" UNIQUE="true" FIELDS="blockhash"/>
+        <INDEX NAME="paymentid" UNIQUE="false" FIELDS="paymentid"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

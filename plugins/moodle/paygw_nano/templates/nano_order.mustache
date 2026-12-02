@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template paygw_nano/nano_order
+
+    What the buyer sends, and the field for the hash of the send block.
+
+    Example context (json):
+    {
+        "payto": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+        "raw": "10000000000000000000000000000000",
+        "xno": "10",
+        "representative": "nano_1111111111111111111111111111111111111111111111111111hifc8npp",
+        "uri": "nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?amount=10000000000000000000000000000000"
+    }
+}}
+<div class="paygw_nano-order">
+    <p>{{#str}} instructions, paygw_nano, { "xno": {{#quote}}{{xno}}{{/quote}}, "raw": {{#quote}}{{raw}}{{/quote}}, "payto": {{#quote}}{{payto}}{{/quote}}, "representative": {{#quote}}{{representative}}{{/quote}} } {{/str}}</p>
+    <p><a href="{{uri}}">{{payto}}</a></p>
+    <label for="paygw_nano-blockhash">{{#str}} blockhash, paygw_nano {{/str}}</label>
+    <input type="text" class="form-control" id="paygw_nano-blockhash" data-region="paygw_nano-blockhash"
+        maxlength="64" pattern="[0-9A-Fa-f]{64}" autocomplete="off">
+    <small class="form-text text-muted">{{#str}} blockhash_help, paygw_nano {{/str}}</small>
+</div>

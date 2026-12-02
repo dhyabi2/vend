@@ -1,0 +1,19 @@
+{
+    "name": "nano-payments/nano-payments-for-woocommerce",
+    "description": "Nano (XNO) payment gateway for WooCommerce: per-order binding, node-checked, settle-once.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "NanoPaymentsWC\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "NanoPaymentsWC\\Tests\\": "tests/"
+        }
+    }
+}
