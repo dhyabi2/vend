@@ -1,0 +1,29 @@
+# Nano (XNO) drivers for payment libraries
+
+Drivers that let a site take XNO straight into its own `nano_` account through the payment library it already
+uses. Each one reads the buyer's send block from a Nano node the site chooses and accepts it only when the block
+is confirmed, is a send to the site's account, carries at least the order's amount in raw (1 XNO = 10^30 raw,
+integer arithmetic), and is bound to the order (xno-binding v1 representative). One block pays one order, and
+that still holds after a restart. No driver holds a key or a seed, and none sends funds.
+
+**Rung 2: own tests; not run in a production app.**
+
+| Library | Where | Tests | Install |
+|---|---|---|---|
+| Omnipay (PHP) | branch [`omnipay-nano`](https://github.com/dhyabi2/vend/tree/omnipay-nano) (Composer reads `composer.json` at a branch root) | 32, `vendor/bin/phpunit` | see below |
+
+## Omnipay
+
+In your project's `composer.json`:
+
+```json
+{
+    "repositories": [{ "type": "vcs", "url": "https://github.com/dhyabi2/vend", "no-api": true }],
+    "require": { "dhyabi2/omnipay-nano": "dev-omnipay-nano" }
+}
+```
+
+then `composer update dhyabi2/omnipay-nano`. Usage, the checks and the claim table are in the branch's
+[README](https://github.com/dhyabi2/vend/blob/omnipay-nano/README.md).
+
+Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
