@@ -1,0 +1,24 @@
+{
+  "name": "medusa-payment-nano",
+  "version": "0.1.0",
+  "description": "Medusa v2 payment provider for Nano (XNO): paid straight to the shop's account, captured by reading one block from a node the shop chooses.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "src", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/nano-core.test.ts && node --test test/provider.test.js"
+  },
+  "peerDependencies": {
+    "@medusajs/framework": "^2.0.0"
+  },
+  "devDependencies": {
+    "@medusajs/framework": "2.23.1",
+    "@types/node": "^22.0.0",
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
