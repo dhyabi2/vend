@@ -4,8 +4,9 @@ Nano (XNO) gateway for [Active Merchant](https://github.com/activemerchant/activ
 straight to the merchant's own account; `purchase` reads the send block from a node the merchant chooses and checks
 it. No processor account, no API key, no seed or private key anywhere.
 
-Status: rung 1 for this package - its own suite (24 tests) passes against activemerchant 1.137.0 (the gem); the
-earlier 20-test version also passed against the upstream master source 1.138.0 (a0214be). Not yet run inside a shop application or against a live
+Status: rung 1 for this package - its own suite (24 tests) passes against activemerchant 1.138.0, the version the
+Bundler line below resolves today (it also passed against 1.137.0, and the earlier 20-test version against the upstream
+master source a0214be). Not yet run inside a shop application or against a live
 node; the node in the tests is a loopback stand-in.
 
 ## Install (Bundler, from git; no rubygems.org account needed)
