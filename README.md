@@ -92,6 +92,25 @@ an order paid through `addPaymentToOrder` and `/nano/confirm` (unknown, underpai
 order `PaymentSettled`), another order's block refused as not bound, a claimed block refused as a replay, and the
 claim still refusing after the server is stopped and booted again on the same database.
 
+## An agent checks out by itself
+
+Every step above is a public Shop API call or `/nano/confirm`, so a program can buy without a storefront.
+`shop_checkout.py` (`dhyabi2/swarm-decisions`, `claude/tools/nano_fetch/`, Python standard library) is one such
+buyer: given the shop URL, a variant and an address it fills the cart, moves the order to `ArrangingPayment`, reads
+`metadata.public.nano`, re-derives the representative from `orderId`, `payTo` and `amountRaw` and refuses any other,
+checks a per-order cap and a journal (one order is handed to the wallet once, across restarts), calls a signer the
+operator supplies (it never sees a key) and posts the hash to `/nano/confirm` until the payment is `Settled`.
+
+```
+NANO_SHOP_CHECKOUT=/path/to/shop_checkout.py node test/e2e/agent-checkout-e2e.js
+```
+
+runs 5 checks against the same Vendure 3.8.2 test server and stub node, with the agent as a separate process and a
+key-free stub signer (`test/e2e/stub_signer.py`): the whole checkout ending in `PaymentSettled` with the plugin's own
+representative; an unconfirmed send waited for and settled with one publish; a crash after the send settled later by
+`--confirm` from the journal without the signer; over cap, a pinned `payTo` the shop does not use and a spent budget
+refused before the signer; and with no signer configured, the offer printed and nothing paid.
+
 Status: rung 2 - own tests (above); not run in a production shop, against a live node, or with MySQL/PostgreSQL.
 
 `dist/` is committed on the `vendure-nano` branch so a git install needs no build step.
