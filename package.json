@@ -1,0 +1,17 @@
+{
+  "name": "saleor-app-nano",
+  "version": "0.1.0",
+  "description": "Saleor payment app for Nano (XNO): paid straight to the shop's account, charged by reading one block from a node the shop chooses.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/saleor.mjs",
+  "bin": { "saleor-app-nano": "src/server.mjs" },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/app.test.mjs test/nano-core.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
