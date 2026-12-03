@@ -1,0 +1,33 @@
+{
+    "name": "dhyabi2/omnipay-nano",
+    "type": "library",
+    "description": "Nano (XNO) driver for the Omnipay payment processing library: per-order binding, node-checked, settle-once",
+    "keywords": ["gateway", "merchant", "omnipay", "pay", "payment", "purchase", "nano", "xno"],
+    "license": "MIT",
+    "autoload": {
+        "psr-4": { "Omnipay\\Nano\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Omnipay\\Nano\\Tests\\": "tests/" }
+    },
+    "require": {
+        "php": "^8.0",
+        "ext-pdo": "*",
+        "omnipay/common": "^3.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "php-http/mock-client": "^1.6",
+        "nyholm/psr7": "^1.8"
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
