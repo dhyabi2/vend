@@ -1,0 +1,24 @@
+{
+  "name": "vendure-plugin-nano",
+  "version": "0.1.0",
+  "description": "Vendure payment method handler for Nano (XNO): paid straight to the shop's account, settled by reading one block from a node the shop chooses.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "src", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/nano-core.test.ts"
+  },
+  "peerDependencies": {
+    "@vendure/core": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@vendure/core": "3.8.2",
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
