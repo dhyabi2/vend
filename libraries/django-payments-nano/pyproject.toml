@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-payments-nano"
+version = "0.1.0"
+description = "Nano (XNO) provider for django-payments: no key, no processor, one block read from your own node"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "BSD-3-Clause" }
+keywords = ["payments", "django-payments", "nano", "xno"]
+classifiers = [
+  "Framework :: Django",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = ["django-payments>=3.0"]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-django"]
+
+[tool.setuptools.packages.find]
+include = ["payments_nano*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+testpaths = ["tests"]
