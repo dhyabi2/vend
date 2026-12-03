@@ -76,7 +76,8 @@ read. Rate-limit it as you would any public endpoint.
 npm test
 ```
 
-runs `node --test test/nano-core.test.ts` (Node 22.18 or later, no install): 11 tests of the dependency-free core
+runs `node --test test/nano-core.test.ts` (Node 22.18 or later, no install; from a clone, since Node does not
+strip types under `node_modules`): 11 tests of the dependency-free core
 in `src/nano-core.ts` - blake2b against the standard library, account checksums, raw derivation, the binding
 vectors of BINDING-STANDARD.md, block verdicts, the node request, and the file claim store across a restart and
 twelve racing processes.
@@ -86,7 +87,7 @@ npm install && npm install --no-save @vendure/testing@3.8.2 sql.js && npm run bu
 node test/e2e/nano-e2e.js
 ```
 
-runs 8 checks against a real Vendure 3.8.2 server (`@vendure/testing`, sql.js) and a stub node on 127.0.0.1:
+from a clone of the `vendure-nano` branch runs 8 checks against a real Vendure 3.8.2 server (`@vendure/testing`, sql.js) and a stub node on 127.0.0.1:
 an order paid through `addPaymentToOrder` and `/nano/confirm` (unknown, underpaid, unconfirmed, then exact block;
 order `PaymentSettled`), another order's block refused as not bound, a claimed block refused as a replay, and the
 claim still refusing after the server is stopped and booted again on the same database.
