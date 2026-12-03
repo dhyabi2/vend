@@ -55,6 +55,7 @@ verified), `nodeUrl`, `currencyCode` and, if needed, `xnoPerMinorUnit`.
    `PaymentAuthorized` with `payments[n].metadata.public.nano = { payTo, amountRaw, representative, orderId }`.
 2. The customer sends exactly `amountRaw` to `payTo` from a wallet that lets them set the representative of the
    send block to `representative`.
+   (The method's own code can be anything; `/nano/confirm` finds the payment by the method's handler, `nano`.)
 3. The storefront posts the block hash:
 
 ```
@@ -87,10 +88,11 @@ npm install && npm install --no-save @vendure/testing@3.8.2 sql.js && npm run bu
 node test/e2e/nano-e2e.js
 ```
 
-from a clone of the `vendure-nano` branch runs 8 checks against a real Vendure 3.8.2 server (`@vendure/testing`, sql.js) and a stub node on 127.0.0.1:
+from a clone of the `vendure-nano` branch runs 9 checks against a real Vendure 3.8.2 server (`@vendure/testing`, sql.js) and a stub node on 127.0.0.1:
 an order paid through `addPaymentToOrder` and `/nano/confirm` (unknown, underpaid, unconfirmed, then exact block;
 order `PaymentSettled`), another order's block refused as not bound, a claimed block refused as a replay, and the
-claim still refusing after the server is stopped and booted again on the same database.
+claim still refusing after the server is stopped and booted again on the same database, and an order paid
+through a second method coded `pay-with-xno` with the same handler settling through `/nano/confirm`.
 
 ## An agent checks out by itself
 

@@ -4,6 +4,7 @@ import {
     Ctx,
     OrderService,
     Payment,
+    PaymentMethodService,
     Permission,
     RequestContext,
     Transaction,
@@ -25,7 +26,22 @@ export class NanoConfirmController {
     constructor(
         private readonly orderService: OrderService,
         private readonly connection: TransactionalConnection,
+        private readonly paymentMethodService: PaymentMethodService,
     ) {}
+
+    /**
+     * Payment.method holds the code of the PaymentMethod the client chose (an admin may name it
+     * anything), not the handler code. A payment is ours when its PaymentMethod, looked up the way
+     * Vendure's own settlePayment looks it up (this channel, enabled), runs the Nano handler.
+     */
+    private async isNanoPayment(ctx: RequestContext, payment: Payment): Promise<boolean> {
+        try {
+            const { paymentMethod } = await this.paymentMethodService.getMethodAndOperations(ctx, payment.method);
+            return paymentMethod.handler?.code === NANO_HANDLER_CODE;
+        } catch {
+            return false;
+        }
+    }
 
     @Post('confirm')
     @HttpCode(200)
@@ -40,7 +56,13 @@ export class NanoConfirmController {
         }
         if (typeof body?.orderCode !== 'string') return { state: 'refused', reason: 'orderCode is required.' };
         const order = await this.orderService.findOneByCode(ctx, body.orderCode, ['payments']);
-        const payment = order?.payments?.find(p => p.method === NANO_HANDLER_CODE && p.state === 'Authorized');
+        let payment: Payment | undefined;
+        for (const p of order?.payments ?? []) {
+            if (p.state === 'Authorized' && (await this.isNanoPayment(ctx, p))) {
+                payment = p;
+                break;
+            }
+        }
         if (!payment) return { state: 'refused', reason: 'No Authorized Nano payment for this order.' };
         payment.metadata = { ...payment.metadata, nanoBlockHash: blockHash };
         await this.connection.getRepository(ctx, Payment).save(payment, { reload: false });

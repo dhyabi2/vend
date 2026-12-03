@@ -64,6 +64,19 @@ const initialData = {
                 ],
             },
         },
+        // Same handler under a method whose own code is not "nano" (an admin may name it anything).
+        {
+            name: 'Pay with XNO',
+            handler: {
+                code: 'nano',
+                arguments: [
+                    { name: 'account', value: PAY_TO },
+                    { name: 'nodeUrl', value: 'http://127.0.0.1:' + NODE_PORT },
+                    { name: 'currencyCode', value: 'USD' },
+                    { name: 'xnoPerMinorUnit', value: '0.01' },
+                ],
+            },
+        },
     ],
     countries: [{ name: 'Netherlands', code: 'NL', zone: 'Europe' }],
     collections: [],
@@ -82,10 +95,10 @@ const METHODS = parse(`query { eligibleShippingMethods { id } }`);
 const SHIP = parse(`mutation($id: [ID!]!) { setOrderShippingMethod(shippingMethodId: $id) { ... on Order { code } ... on ErrorResult { message } } }`);
 const CUSTOMER = parse(`mutation($e: String!) { setCustomerForOrder(input: { emailAddress: $e, firstName: "A", lastName: "B" }) { ... on Order { code } ... on ErrorResult { message } } }`);
 const ARRANGE = parse(`mutation { transitionOrderToState(state: "ArrangingPayment") { ... on Order { state } ... on OrderStateTransitionError { message transitionError } } }`);
-const PAY = parse(`mutation { addPaymentToOrder(input: { method: "nano", metadata: {} }) { ... on Order { code state totalWithTax payments { id state metadata } } ... on ErrorResult { errorCode message } } }`);
+const PAY = parse(`mutation($m: String!) { addPaymentToOrder(input: { method: $m, metadata: {} }) { ... on Order { code state totalWithTax payments { id state metadata } } ... on ErrorResult { errorCode message } } }`);
 const ADMIN_ORDER = parse(`query($code: String!) { orders(options: { filter: { code: { eq: $code } } }) { items { state payments { state } } } }`);
 
-async function placeOrder(shopClient, email) {
+async function placeOrder(shopClient, email, method = 'nano') {
     await shopClient.asAnonymousUser();
     const added = await shopClient.query(ADD, { id: 'T_1' });
     assert.ok(added.addItemToOrder.code, JSON.stringify(added));
@@ -95,7 +108,7 @@ async function placeOrder(shopClient, email) {
     await shopClient.query(SHIP, { id: [eligibleShippingMethods[0].id] });
     const arranged = await shopClient.query(ARRANGE);
     assert.equal(arranged.transitionOrderToState.state, 'ArrangingPayment', JSON.stringify(arranged));
-    const paid = await shopClient.query(PAY);
+    const paid = await shopClient.query(PAY, { m: method });
     const order = paid.addPaymentToOrder;
     assert.equal(order.state, 'PaymentAuthorized', JSON.stringify(paid));
     return order;
@@ -207,6 +220,18 @@ async function main() {
     assert.equal(r.state, 'refused');
     assert.equal(nodeReads, before);
     ok('malformed hash / order code -> refused with no node read');
+
+    // 9. A method coded "pay-with-xno" running the nano handler: Payment.method is "pay-with-xno", confirm still settles.
+    const c = await placeOrder(env.shopClient, 'c@example.com', 'pay-with-xno');
+    const pubC = c.payments[0].metadata.public.nano;
+    const H4 = '4'.repeat(64);
+    sendBlock(H4, pubC);
+    r = await confirm(c.code, H4);
+    assert.equal(r.state, 'Settled', JSON.stringify(r));
+    await env.adminClient.asSuperAdmin();
+    const seenC = await env.adminClient.query(ADMIN_ORDER, { code: c.code });
+    assert.equal(seenC.orders.items[0].state, 'PaymentSettled', JSON.stringify(seenC));
+    ok('payment method coded pay-with-xno with the nano handler -> confirm settles it');
 
     await env.server.destroy();
     node.close();

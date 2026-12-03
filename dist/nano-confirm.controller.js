@@ -27,9 +27,25 @@ const nano_payment_handler_1 = require("./nano-payment-handler");
 let NanoConfirmController = class NanoConfirmController {
     orderService;
     connection;
-    constructor(orderService, connection) {
+    paymentMethodService;
+    constructor(orderService, connection, paymentMethodService) {
         this.orderService = orderService;
         this.connection = connection;
+        this.paymentMethodService = paymentMethodService;
+    }
+    /**
+     * Payment.method holds the code of the PaymentMethod the client chose (an admin may name it
+     * anything), not the handler code. A payment is ours when its PaymentMethod, looked up the way
+     * Vendure's own settlePayment looks it up (this channel, enabled), runs the Nano handler.
+     */
+    async isNanoPayment(ctx, payment) {
+        try {
+            const { paymentMethod } = await this.paymentMethodService.getMethodAndOperations(ctx, payment.method);
+            return paymentMethod.handler?.code === nano_payment_handler_1.NANO_HANDLER_CODE;
+        }
+        catch {
+            return false;
+        }
     }
     async confirm(ctx, body) {
         let blockHash;
@@ -42,7 +58,13 @@ let NanoConfirmController = class NanoConfirmController {
         if (typeof body?.orderCode !== 'string')
             return { state: 'refused', reason: 'orderCode is required.' };
         const order = await this.orderService.findOneByCode(ctx, body.orderCode, ['payments']);
-        const payment = order?.payments?.find(p => p.method === nano_payment_handler_1.NANO_HANDLER_CODE && p.state === 'Authorized');
+        let payment;
+        for (const p of order?.payments ?? []) {
+            if (p.state === 'Authorized' && (await this.isNanoPayment(ctx, p))) {
+                payment = p;
+                break;
+            }
+        }
         if (!payment)
             return { state: 'refused', reason: 'No Authorized Nano payment for this order.' };
         payment.metadata = { ...payment.metadata, nanoBlockHash: blockHash };
@@ -72,5 +94,6 @@ __decorate([
 exports.NanoConfirmController = NanoConfirmController = __decorate([
     (0, common_1.Controller)('nano'),
     __metadata("design:paramtypes", [core_1.OrderService,
-        core_1.TransactionalConnection])
+        core_1.TransactionalConnection,
+        core_1.PaymentMethodService])
 ], NanoConfirmController);
