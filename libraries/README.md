@@ -14,6 +14,7 @@ that still holds after a restart. No driver holds a key or a seed, and none send
 | django-payments (Python) | [`libraries/django-payments-nano`](django-payments-nano/README.md) on `main` | 62, `python -m pytest` | see below |
 | Active Merchant (Ruby) | [`libraries/activemerchant-nano`](activemerchant-nano/README.md) on `main` | 24, `ruby -Ilib test/gateway_test.rb` | see below |
 | Vendure 3 (TypeScript) | branch [`vendure-nano`](https://github.com/dhyabi2/vend/tree/vendure-nano) (npm installs a git dependency from its root) | 11 core, `npm test`; 8 end-to-end on a Vendure 3.8.2 test server, `node test/e2e/nano-e2e.js` | see below |
+| Medusa v2 (TypeScript) | branch [`medusa-payment-nano`](https://github.com/dhyabi2/vend/tree/medusa-payment-nano) (npm installs a git dependency from its root) | 13 core, `node --test test/nano-core.test.ts`; 9 provider tests against `@medusajs/framework` 2.23.1, `node --test test/provider.test.js` | see below |
 
 ## Omnipay
 
@@ -60,5 +61,18 @@ then add `NanoPaymentPlugin` to `plugins`, migrate the `nano_block_claim` table 
 the **Nano (XNO)** handler. `#vendure-nano` in place of the commit follows later commits. This one is exact-amount
 (the block must carry the order's raw amount exactly). Storefront flow, the confirm endpoint and the currency note
 are in the branch's [README](https://github.com/dhyabi2/vend/blob/vendure-nano/README.md).
+
+## Medusa
+
+```
+npm install "github:dhyabi2/vend#21d6b50a69ffb84058cbbfa28bacc176b7f9bc6b"
+```
+
+then add `medusa-payment-nano` (id `nano`) to the payment module's `providers` in `medusa-config` with `payTo`,
+`nodeUrl` and a `dataDir` every server process shares, and enable `pp_nano_nano` in a region. `#medusa-payment-nano`
+in place of the commit follows later commits. This one is exact-amount; the storefront reports the block hash to
+Medusa's own `/hooks/payment/nano_nano` route. It has not been run in a Medusa server with a database. Options,
+the storefront flow and the currency note are in the branch's
+[README](https://github.com/dhyabi2/vend/blob/medusa-payment-nano/README.md).
 
 Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
