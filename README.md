@@ -15,11 +15,17 @@ branch root. Add the repository and require the branch in your project's `compos
 ```json
 {
     "repositories": [{ "type": "vcs", "url": "https://github.com/dhyabi2/vend", "no-api": true }],
-    "require": { "dhyabi2/omnipay-nano": "dev-omnipay-nano" }
+    "require": {
+        "dhyabi2/omnipay-nano": "dev-omnipay-nano",
+        "php-http/guzzle7-adapter": "^1.1"
+    }
 }
 ```
 
-then `composer update dhyabi2/omnipay-nano`. Composer records the exact commit in `composer.lock`; to pin one
+then `composer update` (a project with no `composer.lock` yet cannot update one package alone). Omnipay sends
+its node calls through a PSR-18 HTTP client, and `Omnipay::create('Nano')` fails with "No PSR-18 clients found"
+when none is installed: `php-http/guzzle7-adapter` above is one; any `psr/http-client-implementation` works, so
+drop that line if your project already has one. Composer records the exact commit in `composer.lock`; to pin one
 commit yourself, write `"dev-omnipay-nano#<commit>"`.
 
 ## Use

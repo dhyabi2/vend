@@ -20,6 +20,9 @@
         "php-http/mock-client": "^1.6",
         "nyholm/psr7": "^1.8"
     },
+    "suggest": {
+        "php-http/guzzle7-adapter": "A PSR-18 HTTP client; Omnipay::create('Nano') needs one psr/http-client-implementation"
+    },
     "scripts": {
         "test": "phpunit"
     },
