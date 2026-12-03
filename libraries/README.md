@@ -15,6 +15,7 @@ that still holds after a restart. No driver holds a key or a seed, and none send
 | Active Merchant (Ruby) | [`libraries/activemerchant-nano`](activemerchant-nano/README.md) on `main` | 24, `ruby -Ilib test/gateway_test.rb` | see below |
 | Vendure 3 (TypeScript) | branch [`vendure-nano`](https://github.com/dhyabi2/vend/tree/vendure-nano) (npm installs a git dependency from its root) | 11 core, `npm test`; 8 end-to-end on a Vendure 3.8.2 test server, `node test/e2e/nano-e2e.js` | see below |
 | Medusa v2 (TypeScript) | branch [`medusa-payment-nano`](https://github.com/dhyabi2/vend/tree/medusa-payment-nano) (npm installs a git dependency from its root) | 13 core, `node --test test/nano-core.test.ts`; 9 provider tests against `@medusajs/framework` 2.23.1, `node --test test/provider.test.js` | see below |
+| Saleor (Node app) | branch [`saleor-app-nano`](https://github.com/dhyabi2/vend/tree/saleor-app-nano) (a payment app the shop runs and installs from its manifest; no dependencies) | 9 app + 13 core, `node --test test/app.test.mjs test/nano-core.test.mjs` | see below |
 
 ## Omnipay
 
@@ -74,5 +75,20 @@ in place of the commit follows later commits. This one is exact-amount; the stor
 Medusa's own `/hooks/payment/nano_nano` route. It has not been run in a Medusa server with a database. Options,
 the storefront flow and the currency note are in the branch's
 [README](https://github.com/dhyabi2/vend/blob/medusa-payment-nano/README.md).
+
+## Saleor
+
+```
+git clone https://github.com/dhyabi2/vend saleor-app-nano
+git -C saleor-app-nano checkout 4e4d2545e1f5688b1a29d2a5aacd4651b8dae988
+```
+
+then run `node src/server.mjs` with `NANO_PAY_TO`, `NANO_NODE_URL`, `SALEOR_API_URL`, `APP_URL` and a
+`NANO_DATA_DIR` every app process shares, behind your HTTPS proxy, and install it in the Saleor dashboard from
+`APP_URL/api/manifest` (permission `HANDLE_PAYMENTS`). `--branch saleor-app-nano` in place of the checkout follows
+later commits. Every webhook must verify against the shop's JWKS. This one is exact-amount and charge-only; the
+storefront calls `transactionInitialize`, then `transactionProcess` with `data: { blockHash }`. It has not been run
+against a Saleor server. Variables, the storefront flow and the currency note are in the branch's
+[README](https://github.com/dhyabi2/vend/blob/saleor-app-nano/README.md).
 
 Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
