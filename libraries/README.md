@@ -11,6 +11,7 @@ that still holds after a restart. No driver holds a key or a seed, and none send
 | Library | Where | Tests | Install |
 |---|---|---|---|
 | Omnipay (PHP) | branch [`omnipay-nano`](https://github.com/dhyabi2/vend/tree/omnipay-nano) (Composer reads `composer.json` at a branch root) | 32, `vendor/bin/phpunit` | see below |
+| django-payments (Python) | [`libraries/django-payments-nano`](django-payments-nano/README.md) on `main` | 62, `python -m pytest` | see below |
 
 ## Omnipay
 
@@ -25,5 +26,14 @@ In your project's `composer.json`:
 
 then `composer update dhyabi2/omnipay-nano`. Usage, the checks and the claim table are in the branch's
 [README](https://github.com/dhyabi2/vend/blob/omnipay-nano/README.md).
+
+## django-payments
+
+```
+pip install "django-payments-nano @ git+https://github.com/dhyabi2/vend@ca3a391754d814e49d8852f525e388269a984ff7#subdirectory=libraries/django-payments-nano"
+```
+
+Any later commit of `main` works in place of the one above. Settings, migration and the form fields are in its
+[README](django-payments-nano/README.md).
 
 Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
