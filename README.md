@@ -79,7 +79,18 @@ The report only records the hash as a candidate (at most 16 per session) and ask
 Medusa then calls `authorizePayment`, which reads each candidate from the node and captures the session with the
 first confirmed send of exactly the session's raw amount, bound to that session; the cart is completed by Medusa's
 own webhook workflow, or by the storefront calling `POST /store/carts/:id/complete`. Until a block confirms the
-session stays `pending_authorization`; report again or complete the cart again later. The route is public: a report
+session stays `pending_authorization`, and Medusa treats that as a deferred payment: calling
+`POST /store/carts/:id/complete` before the block confirms answers `type: "order"` with an order that has no
+captured payment (read at medusajs/medusa `91ee68c`, `core-flows/src/payment/steps/authorize-payment-session.ts`).
+So:
+
+- fulfil an order only when its `payment_status` is `captured`, never on order creation;
+- while the block is unconfirmed, report the same hash to the webhook again (it is idempotent for a hash already
+  recorded); once an order exists, re-report the hash rather than completing the cart again;
+- an agent or storefront that wants to see `captured` before it treats the purchase as paid polls the order's
+  `payment_status`.
+
+The route is public: a report
 marks nothing paid, so a caller can only cause node reads for that session. Rate-limit it as you would any public
 endpoint.
 
