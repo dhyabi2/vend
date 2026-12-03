@@ -12,6 +12,7 @@ that still holds after a restart. No driver holds a key or a seed, and none send
 |---|---|---|---|
 | Omnipay (PHP) | branch [`omnipay-nano`](https://github.com/dhyabi2/vend/tree/omnipay-nano) (Composer reads `composer.json` at a branch root) | 32, `vendor/bin/phpunit` | see below |
 | django-payments (Python) | [`libraries/django-payments-nano`](django-payments-nano/README.md) on `main` | 62, `python -m pytest` | see below |
+| Active Merchant (Ruby) | [`libraries/activemerchant-nano`](activemerchant-nano/README.md) on `main` | 24, `ruby -Ilib test/gateway_test.rb` | see below |
 
 ## Omnipay
 
@@ -35,5 +36,17 @@ pip install "django-payments-nano @ git+https://github.com/dhyabi2/vend@ca3a3917
 
 Any later commit of `main` works in place of the one above. Settings, migration and the form fields are in its
 [README](django-payments-nano/README.md).
+
+## Active Merchant
+
+In your Gemfile:
+
+```ruby
+gem 'activemerchant-nano', git: 'https://github.com/dhyabi2/vend', ref: '1246f339fceb9ac70d958987595f4cc29a44922f',
+                           glob: 'libraries/activemerchant-nano/*.gemspec'
+```
+
+then `bundle install`. `branch: 'main'` in place of `ref:` follows later commits. Usage and the checks are in its
+[README](activemerchant-nano/README.md).
 
 Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
