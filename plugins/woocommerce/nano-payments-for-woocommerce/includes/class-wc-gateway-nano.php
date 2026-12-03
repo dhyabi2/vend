@@ -389,12 +389,20 @@ class WC_Gateway_Nano extends WC_Payment_Gateway {
 	 * Take the database's named lock for one order; MySQL releases it if the request dies.
 	 *
 	 * @param int $order_id The order id.
-	 * @return bool True when this request holds the lock.
+	 * A database without named locks (the SQLite drop-in that WordPress Playground uses) answers NULL; the request
+	 * then goes on without the wait, because the claim table's one conditional UPDATE in take() already lets only
+	 * one request complete the order. Only a timeout ('0') turns the buyer away.
+	 *
+	 * @return bool False only when another request holds the lock past the wait.
 	 */
 	private static function lock_order( int $order_id ): bool {
 		global $wpdb;
+		$suppress = $wpdb->suppress_errors( true );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, no table.
-		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name( $order_id ), 10 ) );
+		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name( $order_id ), 10 ) );
+		$wpdb->suppress_errors( $suppress );
+
+		return '0' !== (string) $got;
 	}
 
 	/**
@@ -405,8 +413,10 @@ class WC_Gateway_Nano extends WC_Payment_Gateway {
 	 */
 	private static function unlock_order( int $order_id ): void {
 		global $wpdb;
+		$suppress = $wpdb->suppress_errors( true );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock, no table.
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name( $order_id ) ) );
+		$wpdb->suppress_errors( $suppress );
 	}
 
 	/**

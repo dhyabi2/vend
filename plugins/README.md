@@ -21,7 +21,7 @@ checksum-valid receiving account, a node URL and a rate for the store currency.
 
 Each tagged release (`plugins-v*`) attaches one zip per plugin.
 
-## Status: version 0.1.0, not yet run inside Moodle or WordPress
+## Status: version 0.1.0, not yet run on a live site
 
 The Nano logic (address checksum, raw amounts, order binding, block checks, settle-once, node reply parsing) is
 covered by each plugin's own tests, which run without the platform:
@@ -30,8 +30,14 @@ covered by each plugin's own tests, which run without the platform:
   maps `paygw_nano\` to `classes/` and aliases `basic_testcase`.
 - WooCommerce: `tests/NanoTest.php` has 22 tests and all pass. They run over an in-memory claim store and
   include a restart and two racing requests.
+- WooCommerce inside WordPress 6.8.3 + WooCommerce 10.3.5 (2026-12-03), on the SQLite drop-in
+  (WordPress/sqlite-database-integration; no MySQL server was available): `tests/platform/` installs WordPress,
+  activates both plugins and drives a real order through `process_payment` and the payment endpoint against a
+  stub node: 15 checks, then 4 more in a second PHP process (the restart), all pass - the paid block is refused
+  for every other order before and after the restart. This run found and fixed one defect: without `GET_LOCK`
+  (SQLite, as in WordPress Playground) every valid payment was refused. Steps are in the plugin's `tests/platform/` files.
 
-These have **not** been run yet: a real Moodle or WordPress install, the platforms' own PHPUnit and Behat suites,
+These have **not** been run yet: a real Moodle install, WooCommerce on MySQL, the platforms' own PHPUnit and Behat suites,
 and a payment paid end to end on a live site. The Moodle plugin also ships without `amd/build/`, so build its
 JavaScript with Moodle's `grunt amd` before you use it. Try both on a test site first.
 
