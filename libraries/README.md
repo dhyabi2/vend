@@ -13,6 +13,7 @@ that still holds after a restart. No driver holds a key or a seed, and none send
 | Omnipay (PHP) | branch [`omnipay-nano`](https://github.com/dhyabi2/vend/tree/omnipay-nano) (Composer reads `composer.json` at a branch root) | 32, `vendor/bin/phpunit` | see below |
 | django-payments (Python) | [`libraries/django-payments-nano`](django-payments-nano/README.md) on `main` | 62, `python -m pytest` | see below |
 | Active Merchant (Ruby) | [`libraries/activemerchant-nano`](activemerchant-nano/README.md) on `main` | 24, `ruby -Ilib test/gateway_test.rb` | see below |
+| Vendure 3 (TypeScript) | branch [`vendure-nano`](https://github.com/dhyabi2/vend/tree/vendure-nano) (npm installs a git dependency from its root) | 11 core, `npm test`; 8 end-to-end on a Vendure 3.8.2 test server, `node test/e2e/nano-e2e.js` | see below |
 
 ## Omnipay
 
@@ -48,5 +49,16 @@ gem 'activemerchant-nano', git: 'https://github.com/dhyabi2/vend', ref: '1246f33
 
 then `bundle install`. `branch: 'main'` in place of `ref:` follows later commits. Usage and the checks are in its
 [README](activemerchant-nano/README.md).
+
+## Vendure
+
+```
+npm install "github:dhyabi2/vend#acb39c5632db55bbbaeedc4e3d839fbc22198b58"
+```
+
+then add `NanoPaymentPlugin` to `plugins`, migrate the `nano_block_claim` table and create a payment method with
+the **Nano (XNO)** handler. `#vendure-nano` in place of the commit follows later commits. This one is exact-amount
+(the block must carry the order's raw amount exactly). Storefront flow, the confirm endpoint and the currency note
+are in the branch's [README](https://github.com/dhyabi2/vend/blob/vendure-nano/README.md).
 
 Moodle and WooCommerce plugins are in [`plugins/`](../plugins/README.md).
